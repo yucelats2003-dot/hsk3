@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HSK 3 Haftalık Çalışma</title>
+<meta name="theme-color" content="#d23a2c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE everyday study tool
+   IDEA a Chinese practice exercise book: red 田字格 grid paper, vermilion ink, the week as five grid cells
+   PICTURE the week strip of five 田字格 cells filling red as each day is done; inside the day, the big writing cell
+   COLOUR pure white paper, ink #1a1a1f, vermilion #d23a2c leading, jade #16825a for correct, pale grid red
+   TYPE Outfit display + Inter text + Noto Sans SC for hanzi
+   LAYOUT title and week strip across the top, day content in one 860px column of panels; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151417);--paper:light-dark(#fdf7f5,#1e1c20);--ink:light-dark(#1a1a1f,#f2eeee);--mute:light-dark(#5e5a5c,#b3aaac);--red:light-dark(#d23a2c,#ff6b5c);--redsoft:light-dark(#f7d9d5,#4a2522);--grid:light-dark(#efb9b2,#6b3a35);--ok:light-dark(#16825a,#4cc996);--oksoft:light-dark(#dcf2e8,#173a2c);--bad:light-dark(#b3261e,#ff8a80);--badsoft:light-dark(#fbe3e1,#45201e);--line:light-dark(#e6dfdd,#36323a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.hz,.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:28px 8px}
+h1{font:800 clamp(30px,5vw,44px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:6px 0 0}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0 6px}
+.day{position:relative;aspect-ratio:1;border:2px solid var(--red);background:var(--bg);cursor:pointer;padding:0;color:var(--ink);font:inherit;overflow:hidden;border-radius:4px}
+.day .fill{position:absolute;left:0;right:0;bottom:0;background:var(--redsoft);transition:height .4s}
+.day svg{position:absolute;inset:0;width:100%;height:100%}
+.day .n{position:relative;font:700 clamp(26px,6vw,46px)/1 "Noto Sans SC",sans-serif;display:block;margin-top:14%}
+.day .l{position:relative;display:block;font:600 13px/1.2 Inter,sans-serif;margin-top:6px}
+.day .p{position:relative;display:block;font:500 13px Inter;color:var(--mute)}
+.day[aria-current=true]{background:var(--red);color:#fff}
+.day[aria-current=true] .fill{background:rgba(0,0,0,.18)}
+.day[aria-current=true] .p{color:#fff}
+.day[aria-current=true] svg line{stroke:rgba(255,255,255,.45)}
+.dhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin:26px 0 4px}
+.dhead h2{font:700 clamp(24px,4vw,32px)/1.1 Outfit,sans-serif;letter-spacing:-.02em;margin:0}
+.dhead .score{font:700 18px Outfit;color:var(--red);white-space:nowrap}
+.lead{color:var(--mute);margin:0 0 14px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--line)}
+.jump a{font:500 14px Inter;color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.jump a:hover{border-color:var(--red);color:var(--red)}
+section.panel{border:1px solid var(--line);border-radius:10px;padding:18px clamp(14px,3vw,24px);margin:0 0 16px;scroll-margin-top:64px}
+section.panel>h3{font:700 20px/1.2 Outfit,sans-serif;margin:0 0 4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.note{background:var(--paper);border-left:3px solid var(--red);padding:12px 14px;margin:8px 0 14px;font-size:15px}
+.note b{display:block;margin-bottom:4px}
+.aud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.aud:first-of-type{border-top:0}
+.aud .t{font-size:15px}
+.aud .t small{display:block;color:var(--mute);font-size:13px}
+.aud audio{grid-column:1/-1;width:100%;height:36px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--red);flex:none;margin-top:2px}
+.chk.done span{color:var(--mute);text-decoration:line-through}
+.btn{font:600 15px Inter;padding:10px 16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--red)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.cell{position:relative;width:100%;max-width:240px;aspect-ratio:1;border:2px solid var(--red);margin:0 auto;cursor:pointer;background:var(--bg)}
+.cell svg{position:absolute;inset:0;width:100%;height:100%}
+.cell .big{position:absolute;inset:0;display:grid;place-items:center;font:500 clamp(54px,13vw,96px)/1 "Noto Sans SC",sans-serif;white-space:nowrap}
+.cell .big.w2{font-size:clamp(40px,9vw,70px)}
+.cell .big.w3{font-size:clamp(30px,7vw,52px)}
+.back .py{font:700 26px Outfit;color:var(--red)}
+.back .tr{font-size:18px;margin:4px 0 14px}
+.back .q{color:var(--mute);font-size:15px}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:12px 0 0}
+.meter i{display:block;height:100%;background:var(--ok)}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:14px}
+.wl button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:14px Inter}
+.wl button .hz{font-size:18px;margin-right:6px}
+.wl button.known{border-color:var(--ok);background:var(--oksoft)}
+.ex{margin:0 0 22px}
+.ex h4{font:600 16px Inter;margin:0 0 4px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.bank span{font:500 17px "Noto Sans SC";padding:2px 10px;border:1px dashed var(--grid);border-radius:6px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.it .no{font:600 14px Inter;color:var(--mute);padding-top:4px}
+.it .q{font-size:18px}
+.it .q.zh{font-size:19px;line-height:1.7}
+.it select,.it input[type=text],.it textarea{font:17px "Noto Sans SC",Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.it select{min-width:110px}
+.it input[type=text]{width:min(100%,260px)}
+.it textarea{width:100%;min-height:52px;resize:vertical}
+.it.ok select,.it.ok input,.it.ok .built{border-color:var(--ok);background:var(--oksoft)}
+.it.bad select,.it.bad input,.it.bad .built{border-color:var(--bad);background:var(--badsoft)}
+.fb{font-size:14px;margin-top:6px}
+.it.ok .fb{color:var(--ok)}
+.it.bad .fb{color:var(--bad)}
+.ans{margin-top:6px;font-size:16px;color:var(--ok)}
+.opts{display:grid;gap:4px;margin:4px 0 8px;font-size:17px}
+.mc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mc button{font:17px "Noto Sans SC",Inter;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.mc button.sel{border-color:var(--red)}
+.mc button.right{border-color:var(--ok);background:var(--oksoft)}
+.mc button.wrong{border-color:var(--bad);background:var(--badsoft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font:18px "Noto Sans SC";padding:6px 12px;min-height:44px;border:1px solid var(--grid);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.chips button:disabled{opacity:.3}
+.built{min-height:48px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:19px "Noto Sans SC";background:var(--bg)}
+.passage{background:var(--paper);padding:12px 14px;border-radius:8px;font-size:18px;line-height:1.8;margin:6px 0}
+.write{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+.pad{position:relative;width:100%;aspect-ratio:1;border:2px solid var(--red);touch-action:none;background:var(--bg)}
+.pad canvas,.pad svg,.pad .ghost{position:absolute;inset:0;width:100%;height:100%}
+.pad .ghost{display:grid;place-items:center;font:400 min(62vw,210px)/1 "Noto Sans SC";color:var(--ink);opacity:.12;pointer-events:none}
+.clist{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.clist button{font:500 22px "Noto Sans SC";width:48px;height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.clist button.on{border-color:var(--red);color:var(--red)}
+.clist button.done::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.count{font:700 15px Outfit;color:var(--mute);margin:6px 0}
+.lines{border:1px dashed var(--line);border-radius:8px;width:100%;min-height:90px;font:17px "Noto Sans SC",Inter;padding:10px;background:var(--bg);color:var(--ink)}
+footer{color:var(--mute);font-size:13px;padding:10px 0 40px}
+@media(max-width:640px){.card,.write{grid-template-columns:minmax(0,1fr)}.week{gap:6px}.day .l{font-size:12px}.day .p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.day .fill{transition:none}}
+</style>
+</head><body>
+
+<div class="wrap">
+<header>
+<h1>HSK 3 · 1. Hafta</h1>
+<p class="sub">Yeni HSK Kursu 3, Ders 1–2. Bir gün seç, alıştırmaları çöz; ilerlemen bu cihazda saklanır.</p>
+<div class="week" id="week" role="tablist" aria-label="Günler"></div>
+</header>
+<main id="main"></main>
+<footer>Uygulama internetsiz çalışır. Alıştırmalar kitabın 1. ve 2. derslerine göre hazırlandı. Sesler kitabın kendi kayıtları. <button class="btn sm" id="reset">İlerlemeyi sıfırla</button></footer>
+</div>
+
+<script>
+{
+const DAYS=[
+{id:'pzt',n:'一',name:'Pazartesi',title:'Ders 1 · 我们去机场接你们 (Metin 1–2)',lead:'Havalimanında birini karşılama, dış görünüşü anlatma ve kayıp eşyayı tarif etme.',
+audio:[['1-1','Metin 1 · dinle ve soruları cevapla (kitap s. 2)'],['1-2','Metin 1 · kelimeler'],['1-3','Metin 2 · dinle ve soruları cevapla (kitap s. 3)'],['1-4','Metin 2 · kelimeler']],
+tasks:['1-1 ve 1-3’ü kitaba bakmadan iki kez dinle, kitaptaki soruları cevapla','Metin 1 ve 2’yi cümle cümle gölgele'],
+words:[['以为','yǐwéi','sanmak (yanlış olarak)'],['像','xiàng','benzemek'],['长','zhǎng','büyümek; (görünüşü) olmak'],['身高','shēngāo','boy'],['米','mǐ','metre'],['瘦','shòu','zayıf'],['接','jiē','karşılamak, almak'],['行李','xíngli','bagaj'],['丢','diū','kaybetmek'],['箱子','xiāngzi','bavul, kutu'],['号码','hàomǎ','numara'],['好像','hǎoxiàng','galiba, -mış gibi'],['重要','zhòngyào','önemli'],['着急','zháojí','telaşlı, endişeli'],['护照','hùzhào','pasaport'],['服务台','fúwùtái','danışma masası']],
+chars:'像瘦接丢箱护照着',
+ex:[
+{t:'fill',h:'A. Kutudaki kelimelerle boşlukları doldur',bank:['以为','丢','着急','好像','接','重要'],items:[['别___，我们一起找找吧。','着急'],['我___是你哥哥，原来是你爸爸！','以为'],['明天下午我去火车站___我妈妈。','接'],['我的手机___了，你能帮我打个电话吗？','丢'],['这个箱子里有很___的东西。','重要'],['他___生病了，今天没来上课。','好像']]},
+{t:'pin',h:'B. Pinyin’e bakıp karakteri yaz',items:[['请把你的电话 hàomǎ 写在这儿。','号码'],['你的 hùzhào 在包里吗？','护照'],['他 shēngāo 一米八。','身高'],['她最近 shòu 了很多。','瘦'],['我们去 fúwùtái 问问吧。','服务台']]},
+{t:'note',h:'看上去 / 看起来 · “… görünüyor”',b:'Birinin ya da bir şeyin dışarıdan nasıl göründüğünü anlatır: özne + 看上去/看起来 + sıfat. Örnek: 他们看上去有点儿像。'},
+{t:'free',h:'C. Çince’ye çevir (看上去/看起来)',items:[['Bu yemek çok lezzetli görünüyor.','这个菜看起来很好吃。'],['Yeni öğretmen çok genç görünüyor.','新老师看上去很年轻。'],['Bugün biraz yorgun görünüyorsun.','你今天看上去有点儿累。']]},
+{t:'note',h:'Soru zamirleri soru olmadan (1): 哪儿、什么、谁、哪',b:'Düz cümlede “bir yer, bir şey, biri, bir gün” anlamına gelir. Örnek: 我好像在哪儿看到过这个箱子。'},
+{t:'free',h:'D. Çince’ye çevir (parantezdeki kelimeyle)',items:[['Bir şeyler iç, sonra çık. (什么)','喝点儿什么再走吧。'],['Bir gün birlikte sinemaya gidelim. (哪天)','我们哪天一起去看电影吧。'],['Galiba biri kapıyı çalıyor. (谁)','好像有谁在敲门。'],['Hafta sonu bir yere gitmek istemiyorum. (哪儿)','周末我不想去哪儿。']]}
+],
+speak:['你的好朋友长什么样？（boy, saç, zayıf mı, kime benziyor）','如果你在机场发现行李箱丢了，你会怎么做？','Havalimanında hiç görmediğin bir arkadaşını karşılıyorsun. Telefonda ona nasıl göründüğünü sor.']},
+
+{id:'sal',n:'二',name:'Salı',title:'Ders 1 · Metin 3–4 + ders testi',lead:'Birini birden fazla özellikle tarif etme ve Ders 1’i alıştırma kitabındaki sınav formatında bitirme.',
+audio:[['1-5','Metin 3 · dinle ve soruları cevapla (kitap s. 5)'],['1-6','Metin 3 · kelimeler'],['1-7','Metin 4 · günlük (kitap s. 7)'],['1-8','Metin 4 · kelimeler'],['wb-01-1','Alıştırma kitabı · Ders 1 testi dinleme (≈11 dk)']],
+tasks:['1-5 ve 1-7’yi iki kez dinle, kitaptaki soruları cevapla','Metin 4’ü gölgele, sonra kendi sesinle oku','Alıştırma kitabı s. 5–10’daki 模拟测练’yi (30 soru) süre tutarak çöz','Yanlışlarını bir kenara not et'],
+words:[['应该','yīnggāi','-meli; muhtemelen'],['站','zhàn','durmak, ayakta durmak'],['中间','zhōngjiān','orta, ara'],['短','duǎn','kısa (uzunluk)'],['头发','tóufa','saç'],['年轻','niánqīng','genç'],['发现','fāxiàn','fark etmek, keşfetmek'],['不见','bújiàn','kaybolmak'],['带','dài','götürmek, getirmek'],['帮助','bāngzhù','yardım etmek'],['照片','zhàopiàn','fotoğraf']],
+chars:'该站短轻现带帮片',
+ex:[
+{t:'fill',h:'A. Uygun kelimeyi seç',bank:['应该','发现','带','年轻','中间'],items:[['外面下雨了，你___伞了吗？','带'],['坐在我们___的那个人是谁？','中间'],['我回到家才___钥匙不见了。','发现'],['他的飞机八点到，现在___快出来了。','应该'],['你妈妈看上去真___！','年轻']]},
+{t:'note',h:'Çoklu niteleyiciler (多项定语)',b:'Sıra genellikle: zaman/yer → eylem/durum → özellik → isim. Sayı-ölçü (那个, 两个) en başta ya da eylemden sonra gelebilir. Örnek: 那个 + 穿着黑衣服的 + 短头发的 + 年轻人'},
+{t:'ord',h:'B. Kelimelere sırayla dokun, cümleyi kur',items:[[['是','白色的','我','新买的','那件','衣服'],'那件白色的衣服是我新买的'],[['那个','站在门口的','长头发的','是我姐姐','女孩儿'],'那个站在门口的长头发的女孩儿是我姐姐'],[['两个','昨天来的','中国','朋友','都很年轻'],'昨天来的两个中国朋友都很年轻']]}
+],
+speak:['Telefonundaki bir grup fotoğrafından iki kişiyi çoklu niteleyicilerle anlat. Örnek: 左边那个戴眼镜的高个子男人是我叔叔。']},
+
+{id:'car',n:'三',name:'Çarşamba',title:'Ders 2 · 你们想吃什么就点什么 (Metin 1–2)',lead:'Restoranda sipariş verme, servisi yorumlama; 又…又… ve soru zamirleriyle “her / hiç”.',
+audio:[['2-1','Metin 1 · dinle ve soruları cevapla (kitap s. 11)'],['2-2','Metin 1 · kelimeler'],['2-3','Metin 2 · dinle ve soruları cevapla (kitap s. 12)'],['2-4','Metin 2 · kelimeler']],
+tasks:['2-1 ve 2-3’ü kitaba bakmadan iki kez dinle, kitaptaki soruları cevapla','Metin 1 ve 2’yi cümle cümle gölgele'],
+words:[['菜单','càidān','menü'],['又','yòu','hem; yine'],['饿','è','aç'],['渴','kě','susamış'],['客气','kèqi','kibar; kibarlık etmek'],['饮料','yǐnliào','içecek'],['好久','hǎojiǔ','uzun süre'],['服务','fúwù','hizmet etmek'],['员','yuán','(ek) görevli, -cı'],['双','shuāng','çift (ölçü)'],['筷子','kuàizi','yemek çubuğu'],['勺子','sháozi','kaşık'],['碗','wǎn','kâse'],['马上','mǎshàng','hemen'],['热情','rèqíng','sıcakkanlı, ilgili'],['尝','cháng','tatmak'],['记','jì','aklında tutmak'],['用','yòng','kullanmak; (kibar) buyurun']],
+chars:'单饿渴饮料筷碗尝',
+ex:[
+{t:'match',h:'A. Cümleleri eşleştir',opts:['A. 别客气，想吃什么就点什么。','B. 好的，我马上去拿。','C. 是啊，而且服务员都很热情。','D. 好久没喝绿茶了，来一壶绿茶吧。'],items:[['服务员，能再给我一双筷子吗？','B'],['你们喝什么饮料？','D'],['我请你吃饭，你点吧。','A'],['这家饭馆的菜真不错。','C']]},
+{t:'pin',h:'B. Pinyin’e bakıp karakteri yaz',items:[['我又 è 又渴。','饿'],['我又饿又 kě。','渴'],['请给我一个 sháozi。','勺子'],['再给我一个 wǎn。','碗'],['你 cháng 一下这个菜。','尝'],['他 jì 住了我的名字。','记']]},
+{t:'note',h:'又……又…… · “hem… hem…”',b:'又 + sıfat₁ + 又 + sıfat₂. İki sıfat aynı yönde olmalı. Örnek: 这个饭馆的菜又便宜又好吃。'},
+{t:'free',h:'C. 又……又…… ile yeniden yaz',items:[['她的房间很大，也很干净。','她的房间又大又干净。'],['这个箱子很大，也很重。','这个箱子又大又重。'],['这家店的衣服很漂亮，也很便宜。','这家店的衣服又漂亮又便宜。']]},
+{t:'note',h:'Soru zamirleri soru olmadan (2): “her / hiç”',b:'谁、什么、哪儿、哪、怎么 + 都 = herkes, her şey, her yer, hepsi. Olumsuzda “hiç kimse, hiçbir şey”. Örnek: 哪个菜都好吃。我什么都不想吃。'},
+{t:'free',h:'D. Çince’ye çevir',items:[['Herkes onun yaptığı yemeği seviyor. (谁)','谁都喜欢吃他做的菜。'],['Bu tatilde hiçbir yere gitmedim. (哪儿)','这个假期我哪儿都没去。'],['Ne zaman gelirsen gel, sorun yok. (什么时候)','你什么时候来都没问题。'],['Ne kadar uğraştıysam da kapıyı açamadım. (怎么)','我怎么都打不开门。']]}
+],
+speak:['你最喜欢的饭馆怎么样？（又…又… kullan）','有外国朋友来土耳其，你想带他们去吃什么？为什么？','Rol: Garsonsun. Müşteriye ne içmek istediğini sor, bir çift çubuk ve bir kaşık getireceğini söyle.']},
+
+{id:'per',n:'四',name:'Perşembe',title:'Ders 2 · Metin 3–4 + ders testi',lead:'“Ne istersen onu” yapısı, 上次/下次 gibi zaman ifadeleri ve Ders 2 testi.',
+audio:[['2-5','Metin 3 · dinle ve soruları cevapla (kitap s. 14)'],['2-6','Metin 3 · kelimeler'],['2-7','Metin 4 · günlük (kitap s. 16)'],['2-8','Metin 4 · kelimeler'],['wb-02-1','Alıştırma kitabı · Ders 2 testi dinleme (≈11 dk)']],
+tasks:['2-5 ve 2-7’yi iki kez dinle, kitaptaki soruları cevapla','Metin 4’ü gölgele','Alıştırma kitabı s. 14–19’daki 模拟测练’yi süre tutarak çöz','Yanlışlarını bir kenara not et'],
+words:[['鸡','jī','tavuk'],['张','zhāng','(ölçü: kağıt, masa, foto)'],['不用','búyòng','gerek yok'],['选','xuǎn','seçmek'],['外卖','wàimài','paket servis'],['方便','fāngbiàn','kullanışlı, rahat'],['蛋糕','dàngāo','pasta, kek'],['只','zhǐ','sadece'],['方便面','fāngbiànmiàn','hazır erişte'],['简单','jiǎndān','basit, kolay']],
+chars:'鸡张选卖便蛋糕简',
+ex:[
+{t:'fill',h:'A. Uygun kelimeyi seç',bank:['只','不用','选','方便','简单'],items:[['我家旁边就有地铁站，很___。','方便'],['你___来接我了，我自己打车回去。','不用'],['这两件衣服都很好看，我不知道___哪件。','选'],['今天的作业很___，十分钟就写完了。','简单'],['他早饭___喝了一杯咖啡。','只']]},
+{t:'note',h:'Soru zamirleri soru olmadan (3): 想吃什么就点什么',b:'Aynı soru zamiri iki kez gelir ve aynı şeyi gösterir: “ne istersen onu, nereye istersen oraya”. Özneler farklıysa ikinci özne 就’nun önüne gelir: 你想去哪儿，我们就去哪儿。'},
+{t:'free',h:'B. Aynı soru zamirini iki kez kullanarak cevap ver',items:[['A: 我们晚上吃什么？','你想吃什么，我们就吃什么。'],['A: 我们几点出发？','你想几点出发，我们就几点出发。'],['A: 这些书我可以借哪本？','你想借哪本就借哪本。']]},
+{t:'note',h:'上 / 下 + ölçü sözcüğü',b:'上 geçmişi, 下 geleceği gösterir: 上次, 下次, 上个星期, 下个月.'},
+{t:'free',h:'C. Çince’ye çevir',items:[['Geçen ay Pekin’e gittim, gelecek ay Şanghay’a gideceğim.','上个月我去了北京，下个月我要去上海。'],['Gelecek sefer seni ben davet edeyim.','下次我请你。']]},
+{t:'ord',h:'D. Cümleyi kur',items:[[['什么','想吃','你','就点什么'],'你想吃什么就点什么'],[['下次','这张菜单','你可以拿走','看看'],'你可以拿走这张菜单下次看看']]}
+],
+speak:['你经常点外卖吗？你什么时候一定会点外卖？','你自己会做饭吗？你会做什么简单的菜？']},
+
+{id:'cum',n:'五',name:'Cuma',title:'Tekrar ve mini deneme',lead:'Yeni HSK 3 formatına benzeyen deneme: okuma, yazma, dikte ve konuşma. 24 soruda 17 ve üstü iyi sonuç.',exam:true,
+audio:[['1-7','Dikte 1 · ilk iki cümleyi yaz'],['2-7','Dikte 2 · ilk üç cümleyi yaz']],
+tasks:['Ders 1 ve 2’nin kelimelerini Türkçe anlamına bakarak sesli söyle','Dikteyi yaz, kitapla karşılaştır','Yanlış yazdığın karakterleri üçer kez yaz'],
+words:null,chars:'接渴瘦菜单重要着急',
+ex:[
+{t:'match',h:'Okuma 1 (11–15): Cümleleri eşleştir',start:11,opts:['A. 不是吧，小王的头发没那么长。','B. 我哪儿都可以，你选吧。','C. 找到了，在服务台。','D. 你尝尝，是我自己做的。','E. 好啊，手机上点很方便。'],items:[['你的护照找到了吗？','C'],['我们点个外卖吧？','E'],['你看那个人是不是小王？','A'],['这个蛋糕看起来很好吃。','D'],['周末你想去哪儿玩儿？','B']]},
+{t:'fill',h:'Okuma 2 (16–20): Uygun kelimeyi seç (bir kelime fazla)',start:16,bank:['以为','马上','热情','记','帮助','好久'],items:[['谢谢你的___，没有你我一定找不到。','帮助'],['我___他是你哥哥，原来是你朋友。','以为'],['我们___没见了，你最近怎么样？','好久'],['你等一下，我___就来。','马上'],['这里的人都很___，我很喜欢这儿。','热情']]},
+{t:'mc',h:'Okuma 3 (21–23): Paragrafı oku, doğru cevabı seç',start:21,items:[
+{p:'上个星期我和朋友去了一家新开的饭馆。那里的菜又便宜又好吃，服务员也很热情。我们点了鸡肉饭和饺子，一共才八十块。下次我还想带妈妈去。',q:'关于这家饭馆，可以知道：',o:['菜很贵','服务很好','只有饺子'],a:1},
+{p:'小李在机场等了两个小时，还是没看到他的行李箱。他很着急，因为箱子里有他的护照和电脑。服务员让他先写下自己的电话号码，找到了马上给他打电话。',q:'小李为什么很着急？',o:['飞机晚了','没有电话','箱子里有重要的东西'],a:2},
+{q:'服务员让小李做什么？',o:['留电话号码','再等两个小时','自己去找'],a:0}]},
+{t:'pin',h:'Yazma 1 (24–28): Pinyin’e bakıp karakteri yaz',start:24,items:[['我们去机场 jiē 朋友。','接'],['我又饿又 kě。','渴'],['这件事很 zhòngyào。','重要'],['他最近 shòu 了很多。','瘦'],['请把 càidān 给我看看。','菜单']]},
+{t:'ord',h:'Yazma 2 (29–31): Cümleyi kur',start:29,items:[[['菜','这家饭馆的','好吃','又便宜又'],'这家饭馆的菜又便宜又好吃'],[['那个','年轻人','穿黑衣服的','是我哥哥'],'那个穿黑衣服的年轻人是我哥哥'],[['什么','想吃','你','就点什么'],'你想吃什么就点什么']]},
+{t:'free',h:'Yazma 3 (32–34): Verilen kelimeyle bir cümle yaz',start:32,items:[['好像','我好像在哪儿见过他。'],['着急','别着急，我们一起找。'],['方便','在手机上点外卖很方便。']]},
+{t:'dict',h:'Dinleme: dikte',b:'Yukarıdaki 1-7 ve 2-7 kayıtlarını dinle; en fazla üç kez. Duyduğunu yaz, sonra kitapla karşılaştır.'}
+],
+speak:['Ders kitabı s. 16’daki Metin 4’ü bir kez sesli oku.','你喜欢自己做饭还是在外面吃？为什么？（20–30 sn）','你丢过什么重要的东西吗？后来找到了吗？（20–30 sn）','你的家人里，你长得像谁？（20–30 sn）','1 dakika: 说说你一次去机场接人或者在饭馆吃饭的经历。']}
+];
+
+const KEY='hsk3w1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).replace(/[\s，。,.!！?？、：:；;“”"'（）()]/g,'').replace(/儿$/,'');
+const gridSvg=c=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="50" x2="100" y2="50" stroke="${c}" stroke-dasharray="3 3" stroke-width=".8"/><line x1="50" y1="0" x2="50" y2="100" stroke="${c}" stroke-dasharray="3 3" stroke-width=".8"/><line x1="0" y1="0" x2="100" y2="100" stroke="${c}" stroke-dasharray="2 4" stroke-width=".5"/><line x1="100" y1="0" x2="0" y2="100" stroke="${c}" stroke-dasharray="2 4" stroke-width=".5"/></svg>`;
+let cur=DAYS.find(d=>d.id===location.hash.slice(1))?.id||S.cur||'pzt';
+let tts=null;
+
+function dayStat(d){
+ let tot=0,done=0;const st=S[d.id]||{};
+ d.audio.forEach((a,i)=>{tot++;if(st['a'+i])done++});
+ d.tasks.forEach((t,i)=>{tot++;if(st['t'+i])done++});
+ d.ex.forEach((e,ei)=>{if(!e.items)return;e.items.forEach((it,ii)=>{tot++;if(st['e'+ei+'_'+ii])done++})});
+ d.speak.forEach((t,i)=>{tot++;if(st['s'+i])done++});
+ return tot?done/tot:0;
+}
+function examScore(d){const st=S[d.id]||{};let s=0,t=0;d.ex.forEach((e,ei)=>{if(!e.items||e.t==='free')return;e.items.forEach((x,ii)=>{t++;if(st['e'+ei+'_'+ii]===1)s++})});return [s,t]}
+function setK(k,v){(S[cur]=S[cur]||{})[k]=v;save();renderWeek();scoreUpd()}
+function getK(k){return (S[cur]||{})[k]}
+
+function renderWeek(){
+ document.getElementById('week').innerHTML=DAYS.map(d=>{const p=Math.round(dayStat(d)*100);return `<button class="day" role="tab" aria-current="${d.id===cur}" data-d="${d.id}"><div class="fill" style="height:${p}%"></div>${gridSvg('var(--grid)')}<span class="n">${d.n}</span><span class="l">${d.name}</span><span class="p">%${p}</span></button>`}).join('');
+}
+function scoreUpd(){const d=DAYS.find(x=>x.id===cur);const el=document.getElementById('score');if(!el)return;if(d.exam){const[s,t]=examScore(d);el.textContent=s+' / '+t+' doğru'}else el.textContent='%'+Math.round(dayStat(d)*100)+' tamam'}
+
+function exHTML(e,ei){
+ const st0=e.start||1;
+ if(e.t==='note')return `<div class="note"><b class="zh">${esc(e.h)}</b><span class="zh">${esc(e.b)}</span></div>`;
+ if(e.t==='dict')return `<div class="ex"><h4>${esc(e.h)}</h4><p class="hint">${esc(e.b)}</p><textarea class="lines zh" data-dict="${ei}" placeholder="Dikte: buraya yaz">${esc(getK('d'+ei)||'')}</textarea></div>`;
+ let h=`<div class="ex" data-ex="${ei}"><h4>${esc(e.h)}</h4>`;
+ if(e.bank)h+=`<div class="bank">${e.bank.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`;
+ if(e.opts)h+=`<div class="opts zh">${e.opts.map(o=>`<div>${esc(o)}</div>`).join('')}</div>`;
+ h+=e.items.map((it,ii)=>{
+  const k='e'+ei+'_'+ii,v=getK(k),cls=v===1?'ok':v===0?'bad':'';
+  const no=`<span class="no">${st0+ii}</span>`;
+  if(e.t==='fill'){const sel=getK('v'+k)||'';return `<div class="it ${cls}" data-k="${k}">${no}<div><div class="q zh">${esc(it[0]).replace('___','<u>　　　</u>')}</div><div class="row" style="margin-top:6px"><select data-sel="${ei},${ii}"><option value="">seç…</option>${e.bank.map(b=>`<option ${sel===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div><div class="fb">${v===1?'Doğru':v===0?'Doğrusu: '+esc(it[1]):''}</div></div></div>`}
+  if(e.t==='match'){const sel=getK('v'+k)||'';return `<div class="it ${cls}" data-k="${k}">${no}<div><div class="q zh">${esc(it[0])}</div><div class="row" style="margin-top:6px"><select data-sel="${ei},${ii}"><option value="">cevap…</option>${e.opts.map(o=>o[0]).map(L=>`<option ${sel===L?'selected':''}>${L}</option>`).join('')}</select></div><div class="fb">${v===1?'Doğru':v===0?'Doğrusu: '+it[1]:''}</div></div></div>`}
+  if(e.t==='pin'){return `<div class="it ${cls}" data-k="${k}">${no}<div><div class="q zh">${esc(it[0])}</div><div class="row" style="margin-top:6px"><input type="text" lang="zh" autocomplete="off" data-pin="${ei},${ii}" value="${esc(getK('v'+k)||'')}" placeholder="karakter"><button class="btn sm" data-pc="${ei},${ii}">Kontrol</button></div><div class="fb">${v===1?'Doğru':v===0?'Doğrusu: '+esc(it[1]):''}</div></div></div>`}
+  if(e.t==='free'){const shown=getK('sh'+k);return `<div class="it ${v===1?'ok':''}" data-k="${k}">${no}<div><div class="q">${esc(it[0])}</div><textarea class="zh" data-free="${ei},${ii}" placeholder="Çincesini yaz">${esc(getK('v'+k)||'')}</textarea><div class="row" style="margin-top:6px"><button class="btn sm" data-show="${ei},${ii}">Örnek cevap</button>${shown?`<button class="btn sm" data-self="${ei},${ii}">${v===1?'✓ Doğru saydım':'Benimki de doğru'}</button>`:''}</div>${shown?`<div class="ans zh">${esc(it[1])}</div>`:''}</div></div>`}
+  if(e.t==='ord'){const b=getK('v'+k)||[];const built=b.map(i=>it[0][i]).join('');return `<div class="it ${cls}" data-k="${k}">${no}<div><div class="built zh">${esc(built)||'<span style="color:var(--mute);font:15px Inter">Aşağıdaki parçalara sırayla dokun</span>'}</div><div class="chips">${it[0].map((p,pi)=>`<button data-chip="${ei},${ii},${pi}" ${b.includes(pi)?'disabled':''}>${esc(p)}</button>`).join('')}</div><div class="row"><button class="btn sm" data-undo="${ei},${ii}">Geri al</button><button class="btn sm" data-oc="${ei},${ii}">Kontrol</button></div><div class="fb">${v===1?'Doğru':v===0?'Doğrusu: '+esc(it[1])+'。':''}</div></div></div>`}
+  if(e.t==='mc'){const sel=getK('v'+k);return `<div class="it" data-k="${k}">${no}<div>${it.p?`<div class="passage zh">${esc(it.p)}</div>`:''}<div class="q zh">★ ${esc(it.q)}</div><div class="mc">${it.o.map((o,oi)=>{let c='';if(sel!==undefined&&sel!==null){if(oi===it.a)c='right';else if(oi===sel)c='wrong'}return `<button class="${c}" data-mc="${ei},${ii},${oi}">${'ABC'[oi]} ${esc(o)}</button>`}).join('')}</div></div></div>`}
+ }).join('');
+ if(e.t==='fill'||e.t==='match')h+=`<div class="row" style="margin-top:10px"><button class="btn pri" data-check="${ei}">Kontrol et</button></div>`;
+ return h+'</div>';
+}
+
+function render(){
+ const d=DAYS.find(x=>x.id===cur);S.cur=cur;save();renderWeek();
+ const st=S[d.id]||{};
+ let h=`<div class="dhead"><h2>${esc(d.name)} · <span class="zh">${esc(d.title)}</span></h2><span class="score" id="score"></span></div><p class="lead">${esc(d.lead)}</p>`;
+ h+=`<nav class="jump"><a href="#s-dinle">Dinleme</a>${d.words?'<a href="#s-kelime">Kelimeler</a>':''}<a href="#s-yaz">Karakter yazma</a><a href="#s-alis">${d.exam?'Deneme':'Alıştırmalar'}</a><a href="#s-konus">Konuşma</a></nav>`;
+ h+=`<section class="panel" id="s-dinle"><h3>Dinleme ve görevler</h3><p class="hint">Dinlediğin kaydı işaretle. Gölgeleme: her cümleden sonra durdur ve aynı tonla tekrar et.</p>`;
+ h+=d.audio.map((a,i)=>`<div class="aud"><input type="checkbox" aria-label="dinledim" data-a="${i}" ${st['a'+i]?'checked':''} style="width:20px;height:20px;accent-color:var(--red)"><div class="t"><b>${esc(a[0].replace('wb-','Alıştırma '))}</b><small>${esc(a[1])}</small></div><span></span><audio controls preload="none" src="${a[0]}.mp3"></audio></div>`).join('');
+ h+=`<div style="margin-top:10px">`+d.tasks.map((t,i)=>`<label class="chk ${st['t'+i]?'done':''}"><input type="checkbox" data-t="${i}" ${st['t'+i]?'checked':''}><span>${esc(t)}</span></label>`).join('')+`</div></section>`;
+ if(d.words)h+=`<section class="panel" id="s-kelime"><h3>Kelimeler</h3><p class="hint">Karta dokun, arkasını gör. Bildiklerini işaretle; bilmediklerin sırada kalır.</p><div id="fc"></div><div class="wl" id="wl"></div></section>`;
+ h+=`<section class="panel" id="s-yaz"><h3>Karakter yazma</h3><p class="hint">Parmağınla ya da fareyle kutuya yaz. Önce silik karakterin üzerinden geç, sonra silik görünümü kapatıp ezberden yaz. Her karakteri 6 kez yaz.</p><div class="write"><div><div class="pad" id="pad"><div class="ghost" id="ghost"></div>${gridSvg('var(--grid)')}<canvas id="cv"></canvas></div></div><div><div class="clist" id="clist"></div><div class="count" id="cnt"></div><div class="row"><button class="btn" id="clr">Temizle</button><button class="btn pri" id="nextw">Yazdım (+1)</button><button class="btn" id="gh">Siliği kapat</button></div></div></div></section>`;
+ h+=`<section class="panel" id="s-alis"><h3>${d.exam?'Mini deneme':'Alıştırmalar'}</h3><p class="hint">${d.exam?'Kitaba bakmadan, süre tutarak çöz. Okuma 25 dk, yazma 15 dk.':'Seçmeli ve yazılı sorular otomatik kontrol edilir. Çeviri sorularında örnek cevaba bakıp kendini değerlendir.'}</p>${d.ex.map(exHTML).join('')}</section>`;
+ h+=`<section class="panel" id="s-konus"><h3>Konuşma</h3><p class="hint">Her soruya 3–4 cümleyle cevap ver ve telefonuna kaydet. Yeni HSK 3’te konuşma sınavı zorunlu.</p>`+d.speak.map((t,i)=>`<label class="chk ${st['s'+i]?'done':''}"><input type="checkbox" data-s="${i}" ${st['s'+i]?'checked':''}><span class="zh">${esc(t)}</span></label>`).join('')+`</section>`;
+ document.getElementById('main').innerHTML=h;
+ scoreUpd();
+ if(d.words)renderFC(d);
+ setupPad(d);
+}
+
+let fcI=0,flip=false;
+function renderFC(d){
+ const known=getK('known')||[];
+ const order=d.words.map((w,i)=>i).filter(i=>!known.includes(i));
+ const el=document.getElementById('fc');
+ if(!order.length){el.innerHTML=`<p><b>Tüm kelimeleri bildiğini işaretledin.</b> Listeden birine dokunarak geri alabilirsin.</p>`}
+ else{
+  if(fcI>=order.length)fcI=0;
+  const w=d.words[order[fcI]];const wc=w[0].length>2?'w3':w[0].length>1?'w2':'';
+  el.innerHTML=`<div class="card"><div class="cell" id="flip" role="button" aria-label="kartı çevir">${gridSvg('var(--grid)')}<div class="big hz ${wc}">${esc(w[0])}</div></div><div class="back">${flip?`<div class="py">${esc(w[1])}</div><div class="tr">${esc(w[2])}</div>`:`<div class="q">Anlamını ve okunuşunu hatırla, sonra karta dokun.</div>`}<div class="row" style="margin-top:12px"><button class="btn" data-fc="prev">Önceki</button><button class="btn" data-fc="say" ${tts?'':'hidden'}>Dinle</button><button class="btn pri" data-fc="know" data-wi="${order[fcI]}">Biliyorum</button><button class="btn" data-fc="next">Sonraki</button></div><div class="count">${fcI+1} / ${order.length} kalan</div></div></div>`;
+ }
+ const k=known.length;
+ document.getElementById('wl').innerHTML=d.words.map((w,i)=>`<button class="${known.includes(i)?'known':''}" data-wl="${i}"><span class="hz">${esc(w[0])}</span>${esc(w[2])}</button>`).join('')+`<div style="grid-column:1/-1"><div class="meter"><i style="width:${k/d.words.length*100}%"></i></div><div class="count">${k} / ${d.words.length} kelime biliniyor</div></div>`;
+}
+
+let ghostOn=true,ci=0;
+function setupPad(d){
+ const chars=[...d.chars];const pad=document.getElementById('pad'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+ const counts=getK('wc')||{};
+ const drawList=()=>{document.getElementById('clist').innerHTML=chars.map((c,i)=>`<button class="${i===ci?'on':''} ${(counts[c]||0)>=6?'done':''}" data-ci="${i}">${esc(c)}</button>`).join('');document.getElementById('cnt').textContent=`「${chars[ci]}」 ${counts[chars[ci]]||0} / 6 kez yazıldı`;document.getElementById('ghost').textContent=ghostOn?chars[ci]:'';document.getElementById('gh').textContent=ghostOn?'Siliği kapat':'Siliği aç'};
+ const size=()=>{const r=pad.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(5,r.width/38);ctx.strokeStyle=getComputedStyle(document.body).color};
+ const padRO=new ResizeObserver(size);padRO.observe(pad);
+ let drawing=false,lx=0,ly=0;
+ const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);[lx,ly]=pos(e);ctx.beginPath();ctx.arc(lx,ly,ctx.lineWidth/2,0,7);ctx.fillStyle=ctx.strokeStyle;ctx.fill()};
+ cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();lx=x;ly=y};
+ cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
+ const clear=()=>ctx.clearRect(0,0,cv.width,cv.height);
+ document.getElementById('clr').onclick=clear;
+ document.getElementById('gh').onclick=()=>{ghostOn=!ghostOn;drawList()};
+ document.getElementById('nextw').onclick=()=>{const c=chars[ci];counts[c]=(counts[c]||0)+1;setK('wc',counts);clear();if(counts[c]>=4)ghostOn=false;if(counts[c]>=6&&ci<chars.length-1){ci++;ghostOn=true}drawList()};
+ document.getElementById('clist').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;ci=+b.dataset.ci;ghostOn=true;clear();drawList()};
+ if(ci>=chars.length)ci=0;drawList();
+}
+
+const main=document.getElementById('main');
+main.addEventListener('change',e=>{
+ const t=e.target,d=DAYS.find(x=>x.id===cur);
+ if(t.dataset.a!==undefined){setK('a'+t.dataset.a,t.checked?1:0)}
+ else if(t.dataset.t!==undefined){setK('t'+t.dataset.t,t.checked?1:0);t.closest('.chk').classList.toggle('done',t.checked)}
+ else if(t.dataset.s!==undefined){setK('s'+t.dataset.s,t.checked?1:0);t.closest('.chk').classList.toggle('done',t.checked)}
+ else if(t.dataset.sel){const[ei,ii]=t.dataset.sel.split(',');setK('ve'+ei+'_'+ii,t.value)}
+});
+main.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.pin){const[ei,ii]=t.dataset.pin.split(',');(S[cur]=S[cur]||{})['ve'+ei+'_'+ii]=t.value;save()}
+ if(t.dataset.free){const[ei,ii]=t.dataset.free.split(',');(S[cur]=S[cur]||{})['ve'+ei+'_'+ii]=t.value;save()}
+ if(t.dataset.dict){(S[cur]=S[cur]||{})['d'+t.dataset.dict]=t.value;save()}
+});
+main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.pin){e.preventDefault();checkPin(e.target.dataset.pin)}});
+function checkPin(p){const d=DAYS.find(x=>x.id===cur);const[ei,ii]=p.split(',').map(Number);const v=getK('ve'+ei+'_'+ii)||'';setK('e'+ei+'_'+ii,norm(v)===norm(d.ex[ei].items[ii][1])?1:0);rerenderEx(ei)}
+function rerenderEx(ei){const d=DAYS.find(x=>x.id===cur);const old=main.querySelector(`[data-ex="${ei}"]`);if(!old)return;const tmp=document.createElement('div');tmp.innerHTML=exHTML(d.ex[ei],ei);old.replaceWith(tmp.firstElementChild)}
+main.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#s-"]');if(a){e.preventDefault();document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({behavior:'smooth'});return}
+ const b=e.target.closest('button,[role=button]');if(!b)return;const d=DAYS.find(x=>x.id===cur);const ds=b.dataset;
+ if(b.id==='flip'){flip=!flip;renderFC(d);return}
+ if(ds.fc){const known=getK('known')||[];const n=d.words.length-known.length;
+  if(ds.fc==='next'){fcI=(fcI+1)%Math.max(n,1);flip=false}
+  if(ds.fc==='prev'){fcI=(fcI-1+Math.max(n,1))%Math.max(n,1);flip=false}
+  if(ds.fc==='know'){known.push(+ds.wi);setK('known',known);flip=false}
+  if(ds.fc==='say'&&tts){const w=d.words[+(b.parentNode.querySelector('[data-wi]').dataset.wi)];tts.speak(w[0],{language:'zh'}).catch(()=>{});return}
+  renderFC(d);return}
+ if(ds.wl){let known=getK('known')||[];const i=+ds.wl;known=known.includes(i)?known.filter(x=>x!==i):[...known,i];setK('known',known);renderFC(d);return}
+ if(ds.check){const ei=+ds.check;d.ex[ei].items.forEach((it,ii)=>{const v=getK('ve'+ei+'_'+ii);if(v)setK('e'+ei+'_'+ii,v===it[1]?1:0)});rerenderEx(ei);return}
+ if(ds.pc){checkPin(ds.pc);return}
+ if(ds.show){const[ei,ii]=ds.show.split(',');setK('she'+ei+'_'+ii,1);rerenderEx(+ei);return}
+ if(ds.self){const[ei,ii]=ds.self.split(',');const k='e'+ei+'_'+ii;setK(k,getK(k)===1?0:1);rerenderEx(+ei);return}
+ if(ds.chip){const[ei,ii,pi]=ds.chip.split(',').map(Number);const k='ve'+ei+'_'+ii;const arr=getK(k)||[];arr.push(pi);setK(k,arr);setK('e'+ei+'_'+ii,undefined);rerenderEx(ei);return}
+ if(ds.undo){const[ei,ii]=ds.undo.split(',').map(Number);const k='ve'+ei+'_'+ii;const arr=getK(k)||[];arr.pop();setK(k,arr);setK('e'+ei+'_'+ii,undefined);rerenderEx(ei);return}
+ if(ds.oc){const[ei,ii]=ds.oc.split(',').map(Number);const it=d.ex[ei].items[ii];const arr=getK('ve'+ei+'_'+ii)||[];if(arr.length<it[0].length)return;setK('e'+ei+'_'+ii,norm(arr.map(i=>it[0][i]).join(''))===norm(it[1])?1:0);rerenderEx(ei);return}
+ if(ds.mc){const[ei,ii,oi]=ds.mc.split(',').map(Number);if(getK('ve'+ei+'_'+ii)!==undefined)return;setK('ve'+ei+'_'+ii,oi);setK('e'+ei+'_'+ii,oi===d.ex[ei].items[ii].a?1:0);rerenderEx(ei);return}
+});
+document.getElementById('week').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;fcI=0;flip=false;ci=0;ghostOn=true;history.replaceState(null,'','#'+cur);render();window.scrollTo({top:0})});
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(DAYS.some(d=>d.id===id)&&id!==cur){cur=id;render()}});
+document.getElementById('reset').onclick=e=>{const b=e.target;if(b.dataset.sure){S={};save();ci=0;fcI=0;render();b.textContent='İlerlemeyi sıfırla';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='Emin misin? Tekrar dokun'}};
+render();
+if('speechSynthesis' in window){tts={speak:(txt)=>new Promise((res,rej)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^zh(-|_)?CN/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));if(v)u.voice=v;u.onend=res;u.onerror=rej;speechSynthesis.speak(u)}catch(e){rej(e)}})};const d=DAYS.find(x=>x.id===cur);if(d.words)renderFC(d)}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
+
+</body></html>
